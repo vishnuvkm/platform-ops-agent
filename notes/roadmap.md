@@ -48,7 +48,7 @@ Stage 0 builds a tracked, reproducible dev environment, and is your first real C
 - [x] `brew bundle dump` output is committed and pushed to the private `dotfiles` repo
 - [x] A commit in `~/Developer/vishnu` shows your name and email, not Sivendu's
 - [ ] Deferred to deploy time (separate AWS account): `aws sts get-caller-identity` works through an SSO profile, and a monthly budget alert is set
-- [x] `ollama run qwen3:8b` answers a question locally
+- [x] `ollama run qwen3.5:9b` answers a question locally
 - [x] `platform-ops-agent` repo exists with a `CLAUDE.md` describing the project
 
 ## Stage 1 — LLM basics

@@ -13,4 +13,5 @@ Built in stages as a learning project; see notes/roadmap.md for the goal and cur
 
 ## Current stage
 Stage 1 (LLM basics). Update this line when a stage starts.
-Local model for development: qwen3:8b via Ollama.
+Local models via Ollama: qwen3.5:9b for daily development, qwen3.8:27b (18 GB, tight on 24 GB) only for quality comparisons.
+Pin and record the Ollama version in every eval run.

@@ -45,11 +45,11 @@ Stage 0 builds a tracked, reproducible dev environment, and is your first real C
 
 **Done when**
 
-- [ ] `brew bundle dump` output is committed and pushed to the private `dotfiles` repo
-- [ ] A commit in `~/Developer/vishnu` shows your name and email, not Sivendu's
+- [x] `brew bundle dump` output is committed and pushed to the private `dotfiles` repo
+- [x] A commit in `~/Developer/vishnu` shows your name and email, not Sivendu's
 - [ ] Deferred to deploy time (separate AWS account): `aws sts get-caller-identity` works through an SSO profile, and a monthly budget alert is set
-- [ ] `ollama run llama3.1:8b` answers a question locally
-- [ ] `platform-ops-agent` repo exists with a `CLAUDE.md` describing the project
+- [x] `ollama run qwen3:8b` answers a question locally
+- [x] `platform-ops-agent` repo exists with a `CLAUDE.md` describing the project
 
 ## Stage 1 — LLM basics
 
@@ -192,8 +192,8 @@ Update the Status column as you go; fill the dates when a stage starts and finis
 
 | Stage | Status | Started | Finished | Git tag |
 | --- | --- | --- | --- | --- |
-| 0 — Setup | In progress | 2026-12-05 |  | `stage-0` |
-| 1 — LLM basics | Not started |  |  | `stage-1` |
+| 0 — Setup | Done | 2026-12-05 | 2026-12-06 | `stage-0` |
+| 1 — LLM basics | In progress | 2026-12-06 |  | `stage-1` |
 | 2 — Agents and MCP | Not started |  |  | `stage-2` |
 | 3 — RAG | Not started |  |  | `stage-3` |
 | 4 — Evals and observability | Not started |  |  | `stage-4` |

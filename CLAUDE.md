@@ -12,4 +12,5 @@ Built in stages as a learning project; see notes/roadmap.md for the goal and cur
 - Python managed with uv. One branch per stage, merged by PR, tagged stage-N.
 
 ## Current stage
-Stage 0 (setup). Update this line when a stage starts.
+Stage 1 (LLM basics). Update this line when a stage starts.
+Local model for development: qwen3:8b via Ollama.

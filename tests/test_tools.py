@@ -3,7 +3,7 @@ import boto3
 import pytest
 from moto import mock_aws
 
-from ops_agent.tools import list_alarms
+from ops_agent.tools import list_alarms, list_instances
 
 
 @pytest.fixture(autouse=True)
@@ -51,3 +51,22 @@ def test_list_alarms_returns_only_alarms_in_alarm_state(cloudwatch):
 
 def test_list_alarms_returns_empty_list_when_nothing_is_alarming(cloudwatch):
     assert list_alarms(cloudwatch) == []
+
+
+@pytest.fixture
+def ec2():
+    with mock_aws():
+        yield boto3.client("ec2", region_name="us-east-1")
+
+
+def test_list_instances_returns_id_type_and_state(ec2):
+    created = ec2.run_instances(
+        ImageId="ami-12345678", InstanceType="t3.micro", MinCount=1, MaxCount=1
+    )
+    instance_id = created["Instances"][0]["InstanceId"]
+
+    result = list_instances(ec2)
+
+    assert result[0]["id"] == instance_id
+    assert result[0]["type"] == "t3.micro"
+    assert result[0]["state"] == "running"

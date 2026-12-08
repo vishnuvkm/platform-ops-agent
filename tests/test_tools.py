@@ -1,9 +1,10 @@
 """Unit tests for the read-only AWS tools. All AWS calls are mocked with moto."""
 import boto3
 import pytest
+from botocore.stub import Stubber
 from moto import mock_aws
 
-from ops_agent.tools import list_alarms, list_instances
+from ops_agent.tools import cost_by_service, list_alarms, list_buckets, list_instances
 
 
 @pytest.fixture(autouse=True)
@@ -70,3 +71,87 @@ def test_list_instances_returns_id_type_and_state(ec2):
     assert result[0]["id"] == instance_id
     assert result[0]["type"] == "t3.micro"
     assert result[0]["state"] == "running"
+
+
+@pytest.fixture
+def s3():
+    with mock_aws():
+        yield boto3.client("s3", region_name="us-east-1")
+
+
+def test_list_buckets_returns_names(s3):
+    s3.create_bucket(Bucket="logs-bucket")
+
+    result = list_buckets(s3)
+
+    assert result == [{"name": "logs-bucket"}]
+
+
+@pytest.fixture
+def cost_explorer():
+    # Stubber replays canned responses and fails on any unexpected request.
+    client = boto3.client("ce", region_name="us-east-1")
+    with Stubber(client) as stubber:
+        yield client, stubber
+        stubber.assert_no_pending_responses()
+
+
+def _cost_request(start, end, **extra):
+    return {
+        "TimePeriod": {"Start": start, "End": end},
+        "Granularity": "MONTHLY",
+        "Metrics": ["UnblendedCost"],
+        "GroupBy": [{"Type": "DIMENSION", "Key": "SERVICE"}],
+        **extra,
+    }
+
+
+def _cost_response(costs, next_token=None):
+    groups = [
+        {"Keys": [name], "Metrics": {"UnblendedCost": {"Amount": amount, "Unit": "USD"}}}
+        for name, amount in costs
+    ]
+    response = {"ResultsByTime": [{"Groups": groups}]}
+    if next_token:
+        response["NextPageToken"] = next_token
+    return response
+
+
+def test_cost_by_service_returns_numbers_most_expensive_first(cost_explorer):
+    client, stubber = cost_explorer
+    stubber.add_response(
+        "get_cost_and_usage",
+        _cost_response([("Amazon S3", "3.2049"), ("Amazon EC2", "42.1")]),
+        _cost_request("2026-11-01", "2026-12-01"),
+    )
+
+    result = cost_by_service(client, "2026-11")
+
+    assert result == [
+        {"service": "Amazon EC2", "amount": 42.1, "currency": "USD"},
+        {"service": "Amazon S3", "amount": 3.2, "currency": "USD"},
+    ]
+
+
+def test_cost_by_service_handles_december_and_multiple_pages(cost_explorer):
+    client, stubber = cost_explorer
+    stubber.add_response(
+        "get_cost_and_usage",
+        _cost_response([("Amazon S3", "1.0")], next_token="page-2"),
+        _cost_request("2025-12-01", "2026-01-01"),
+    )
+    stubber.add_response(
+        "get_cost_and_usage",
+        _cost_response([("Amazon EC2", "2.0")]),
+        _cost_request("2025-12-01", "2026-01-01", NextPageToken="page-2"),
+    )
+
+    result = cost_by_service(client, "2025-12")
+
+    assert [row["service"] for row in result] == ["Amazon EC2", "Amazon S3"]
+
+
+def test_cost_by_service_rejects_a_badly_formed_month(cost_explorer):
+    client, _ = cost_explorer
+    with pytest.raises(ValueError):
+        cost_by_service(client, "last month")
